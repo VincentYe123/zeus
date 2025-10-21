@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package api.web;
+
+import "google/api/annotations.proto";
+import "openapi/v3/annotations.proto";
+
+option go_package = "api/web;web";
+
+service ExampleService {
+  // 接口描述
+  rpc HelloWord(GetHelloWordReq) returns (GetHelloWordResp) {
+    option (google.api.http) = {
+      get: "/"
+    };
+    option(openapi.v3.operation) = {
+      summary: "接口名称"
+    };
+  }
+}
+
+message GetHelloWordReq {
+  // 字段名称
+  // @inject_tag: json:"-" form:"user" binding:"required"
+  string user = 1;
+}
+
+message GetHelloWordResp {
+  // 字段名称
+  // @inject_tag: json:"reply""
+  string reply = 1;
+}

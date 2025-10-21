@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+option go_package = "app/api/app/v1";
+
+package app.v1;
+
+import "google/api/annotations.proto";
+
+// blog service is a blog demo
+service AppService {
+  rpc GetArticles(GetArticlesReq) returns (GetArticlesResp) {
+    option (google.api.http) = {
+      get: "/v1/articles"
+      additional_bindings {
+        get: "/v1/author/{author_id}/articles"
+      }
+    };
+  }
+
+  rpc CreateArticle(Article) returns (Article) {
+    option (google.api.http) = {
+      post: "/v1/author/{author_id}/articles"
+    };
+  }
+}
+
+message GetArticlesReq {
+  // @inject_tag: json:"title" binding:"required"
+  string title = 1;
+
+  // @inject_tag: json:"page"
+  int32 page = 2;
+
+  // @inject_tag: json:"page_size"
+  int32 page_size = 3;
+
+  // @inject_tag: json:"author_id" uri:"author_id"
+  int32 author_id = 4;
+}
+
+message GetArticlesResp {
+  int64 total = 1;
+  repeated Article articles = 2;
+}
+
+message Article {
+  // @inject_tag: json:"title" binding:"required"
+  string title = 1;
+  // @inject_tag: json:"content"
+  string content = 2;
+  // @inject_tag: json:"author_id" uri:"author_id"
+  int32 author_id = 3;
+}

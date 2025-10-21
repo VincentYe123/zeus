@@ -1,0 +1,59 @@
+package repository
+
+import (
+	"context"
+
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/base/deepcopy"
+)
+
+// Dao 数据层
+// 请勿删除
+type Dao struct {
+}
+
+// New 新建数据层
+// 请勿删除
+func New() (dao *Dao) {
+	dao = &Dao{}
+	return
+}
+
+// Close 实现数据层接口
+// 请勿删除
+func (d *Dao) Close(ctx context.Context) {
+
+}
+
+// CloneKey 用于拷贝数据层的键结构体
+// 请勿删除
+type CloneKey string
+
+// 用于拷贝数据层的键
+// 请勿删除
+const ()
+
+// CloneOption 用于拷贝数据层的选项
+// 请勿删除
+type CloneOption struct {
+	Key   CloneKey
+	Value interface{}
+}
+
+// Clone 拷贝数据层方法，常用于事务
+// 请勿删除
+func (d *Dao) Clone(options ...CloneOption) (*Dao, error) {
+	cloneDao := new(Dao)
+
+	err := deepcopy.Copy(d).To(cloneDao)
+	if err != nil {
+		return nil, err
+	}
+
+	// 手动拷贝指定类型
+	for _, option := range options {
+		switch option.Key {
+		}
+	}
+
+	return cloneDao, nil
+}

@@ -1,0 +1,85 @@
+app
+
+1. 进入`app`文件夹
+
+2. 设置环境变量
+
+   ```shell
+   go env -w GO111MODULE=on
+
+   go env -w GOSUMDB=off
+   ```
+
+3. 安装必要依赖
+
+   ```shell
+   make init
+   make all
+   ```
+
+4. 设置环境变量`export ENV=local`
+
+5. 运行`go run cmd/http/http.go`命令
+
+6. 访问以下接口，验证是否成功
+
+   ```shell
+   # http://localhost:80
+   curl --location --request GET 'http://localhost?user=app'
+   ```
+7. 接口文档导入到 yapi
+
+   修改 `yapi-import.json` 里的 token 字段为 yapi 项目 token
+
+   执行 `make yapi-import`
+
+8. protobuf 文件约定
+
+   默认情况下 rpc method 命名为 方法+资源，使用驼峰方式命名，生成代码时会进行映射
+
+   方法映射方式如下所示:
+
+   - `"GET", "FIND", "QUERY", "LIST", "SEARCH"`  --> GET
+     - `"POST", "CREATE"`  --> POST
+     - `"PUT", "UPDATE"`  --> PUT
+     - `"DELETE"`  --> DELETE
+
+   ```protobuf
+   service BlogService {
+     // 生成 http 路由为 post: /article
+     rpc CreateArticle(Article) returns (Article) {}
+   }
+   ```
+
+   除此之外还可以使用 google.api.http option 指定路由，可以通过添加 additional_bindings 使一个 rpc 方法对应多个路由
+
+   ```protobuf
+   service BlogService {
+     rpc GetArticles(GetArticlesReq) returns (GetArticlesResp) {
+       // 可以通过添加 additional_bindings 使一个 rpc 方法对应多个路由
+       option (google.api.http) = {
+         get: "/v1/articles"
+         additional_bindings {
+           get: "/v1/author/{author_id}/articles"
+         }
+       };
+     }
+   }
+   ```
+
+   使用 inject_tag 重写结构体 tag，自动生成的代码会根据 content-type 不同选择使用不同的 tag 绑定参数，然后尝试绑定路径参数需设置 uri tag，然后尝试绑定 header 参数需设置 header tag
+   ```protobuf
+   message GetArticlesReq {
+     // @inject_tag: json:"title" binding:"required"
+     string title = 1;
+
+     // @inject_tag: json:"-" uri:"page
+     int32 page = 2;
+
+     // @inject_tag: json:"-" uri:"page_size"
+     int32 page_size = 3;
+
+     // @inject_tag: json:"-" header:"author_id"
+     int32 author_id = 4;
+   }
+   ```

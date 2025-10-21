@@ -1,0 +1,87 @@
+.PHONY: init
+# init env
+init:
+	go install github.com/favadi/protoc-go-inject-tag@latest
+	go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.33.0
+	go install github.com/google/gnostic/cmd/protoc-gen-openapi@latest
+	go install gitlab.qomolo.com/changqing.ye/zeus/tools/protoc-gen-zeus@latest
+	go install github.com/mikefarah/yq/v4@latest
+	npm install -g yapi-cli
+
+protobuf:
+	@for file in $(shell find ./api -name '*.proto'); do \
+		protoc -I ./api \
+			  --proto_path=./third_party \
+			  --go_out ./api --go_opt=paths=source_relative \
+              --zeus_out ./api --zeus_opt=paths=source_relative \
+			  $$file; \
+	done
+	@for file in $(shell find ./model -name '*.proto'); do \
+		protoc -I ./model \
+			   --proto_path=./third_party \
+			   --go_out ./model --go_opt=paths=source_relative \
+			   $$file; \
+	done
+
+tag:
+	@for file in $(shell find ./api ./model -name '*.pb.go'); do \
+        protoc-go-inject-tag -input=$$file; \
+    done
+
+document:
+	@for file in $(shell find ./api -name '*_http.pb.go' | sed 's/_http\.pb\.go$$/.proto/'); do \
+  		dir=$$(basename $$(dirname $$file)); \
+  		filename=$$(basename $$file .proto); \
+  		mkdir -p ./doc/$$dir; \
+		protoc -I ./api \
+			   --proto_path=./third_party \
+               --openapi_out=fq_schema_naming=true,default_response=false:./doc/$$dir \
+			   $$file; \
+		mv ./doc/$$dir/openapi.yaml ./doc/$$dir/$$filename.yaml; \
+	done
+
+tidy:
+	go mod tidy
+
+.PHONY: generate
+# generate code
+generate:
+	make protobuf
+	make tag
+	make tidy
+
+.PHONY: all
+# generate code and doc
+all:
+	make protobuf
+	make tag
+	make document
+	make tidy
+
+.PHONY: yapi-import
+# import yapi from document
+yapi-import:
+	@for file in $(shell find ./doc -name '*.yaml'); do \
+  		yq -o=json . $$file > swagger.json; \
+		yapi import; \
+		rm swagger.json; \
+	done
+
+# show help
+help:
+	@echo ''
+	@echo 'Usage:'
+	@echo ' make [target]'
+	@echo ''
+	@echo 'Targets:'
+	@awk '/^[a-zA-Z\-\_0-9]+:/ { \
+	helpMessage = match(lastLine, /^# (.*)/); \
+		if (helpMessage) { \
+			helpCommand = substr($$1, 0, index($$1, ":")-1); \
+			helpMessage = substr(lastLine, RSTART + 2, RLENGTH); \
+			printf "\033[36m%-22s\033[0m %s\n", helpCommand,helpMessage; \
+		} \
+	} \
+	{ lastLine = $$0 }' $(MAKEFILE_LIST)
+
+.DEFAULT_GOAL := help

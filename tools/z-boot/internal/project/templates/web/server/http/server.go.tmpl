@@ -1,0 +1,32 @@
+package http
+
+import (
+    api "{{.Name}}/api/web"
+    "{{.Name}}/server/http/handler"
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/net/gin"
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/zeus"
+)
+
+// GetServer 获取http服务器
+// 请勿删除
+func GetServer() zeus.ServerInterface {
+	svr := new(zeus.HTTPServer)
+
+	svr.Middleware = func(e *gin.Engine) {
+	}
+
+	// 配置路由
+	// 请勿删除
+	// 健康检查默认接口为 /health
+	// pprof默认端口为 8089
+	// 数据统计默认端口为 8088，接口为 /metrics
+	svr.Router = router
+
+	return svr
+}
+
+// router 注册路由
+// 请勿删除
+func router(e *gin.Engine) {
+	api.RegisterExampleServiceHandler(new(handler.ExampleHandler)).RegisterRouter(e)
+}

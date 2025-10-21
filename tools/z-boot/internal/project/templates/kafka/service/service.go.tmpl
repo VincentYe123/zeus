@@ -1,0 +1,50 @@
+package service
+
+import (
+	"{{.Name}}/config"
+	"{{.Name}}/repository"
+
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/net/httpclient"
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/zeus"
+)
+
+var (
+	// SVC 全局服务
+	// 请勿删除
+	SVC *Service
+)
+
+// Service 自定义服务
+// 请勿删除
+type Service struct {
+	// 基础服务
+	// 请勿删除
+	*zeus.DefaultService
+
+	// 数据层
+	// 请勿删除
+	dao *repository.Dao
+
+	// 根据实际情况，选择性保留
+	// Http客户端
+	httpClient *httpclient.Client
+}
+
+// New 新建服务
+// 请勿删除
+func New() *Service {
+	// 新建数据层
+	// 请勿删除
+	d := repository.New()
+
+	SVC = &Service{
+		// 请勿删除
+		DefaultService: zeus.GetDefaultService(config.Conf.Config, d),
+		dao:            d,
+
+		// 根据实际情况，选择性保留
+		httpClient: httpclient.NewHTTPClient(config.Conf.HTTPClient),
+	}
+
+	return SVC
+}

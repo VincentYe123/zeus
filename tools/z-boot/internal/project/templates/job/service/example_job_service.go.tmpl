@@ -1,0 +1,24 @@
+package service
+
+import (
+	"context"
+
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/log"
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/net/errcode"
+
+	"github.com/pkg/errors"
+)
+
+// PrintNumber 打印数字
+func (s *Service) PrintNumber(ctx context.Context, i int) (err error) {
+	// 防止panic中断整个程序
+	defer func() {
+		if e := recover(); e != nil {
+			err = errors.Wrapf(errcode.InternalError, "%s", e)
+		}
+	}()
+
+	log.Infoc(ctx, "Random number %d", i)
+
+	return nil
+}

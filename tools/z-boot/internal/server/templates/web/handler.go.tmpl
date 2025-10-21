@@ -1,0 +1,17 @@
+package handler
+
+import (
+    "context"
+
+	api "{{.Name}}/api/{{.ServerName}}"
+	"{{.Name}}/service"
+)
+
+// ExampleHandler 处理器
+type ExampleHandler struct {}
+
+func (h ExampleHandler) HelloWord(ctx context.Context, req *api.GetHelloWordReq) (*api.GetHelloWordResp, error) {
+	data := service.SVC.HelloWorld(ctx, req.User)
+
+	return &api.GetHelloWordResp{Reply: data}, nil
+}

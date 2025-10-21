@@ -1,0 +1,35 @@
+package main
+
+import (
+    "fmt"
+    "os"
+
+	"{{.Name}}/config"
+	"{{.Name}}/server/{{.ServerName}}"
+	"{{.Name}}/service"
+
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/zeus"
+)
+
+// 定时/一次性任务
+// 请勿删除
+func main() {
+	env := os.Getenv("ENV")
+	if env == "" {
+		env = os.Getenv("env")
+	}
+
+	// 启动服务
+	zeus.Run(
+		// 读取配置文件
+		// 请勿删除
+		config.Read(fmt.Sprintf("./config/config.%s.yaml", env)).Config,
+
+		// 新建服务
+		// 请勿删除
+		service.New(),
+
+		// 启动定时/一次性任务
+        {{.ServerName}}.GetServer(),
+	)
+}

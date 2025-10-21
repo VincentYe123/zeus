@@ -1,0 +1,37 @@
+package service
+
+import (
+	"context"
+
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/log"
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/net/errcode"
+
+	"github.com/IBM/sarama"
+	"github.com/pkg/errors"
+)
+
+// PrintAMQPMessageBody 打印AMQP消息体
+func (s *Service) PrintAMQPMessageBody(ctx context.Context, msg []byte) (err error) {
+	// 防止panic中断整个程序
+	defer func() {
+		if e := recover(); e != nil {
+			err = errors.Wrapf(errcode.InternalError, "%s", e)
+		}
+	}()
+
+	log.Infoc(ctx, "Message queue:app_framework session:order message=%s", string(msg))
+	return nil
+}
+
+// PrintKafkaMessageBody 打印Kafka消息体
+func (s *Service) PrintKafkaMessageBody(ctx context.Context, msg *sarama.ConsumerMessage) (err error) {
+	// 防止panic中断整个程序
+	defer func() {
+		if e := recover(); e != nil {
+			err = errors.Wrapf(errcode.InternalError, "%s", e)
+		}
+	}()
+
+	log.Infoc(ctx, "Message topic:%q partition:%d offset:%d message=%s", msg.Topic, msg.Partition, msg.Offset, string(msg.Value))
+	return nil
+}

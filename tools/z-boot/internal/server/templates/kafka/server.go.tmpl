@@ -1,0 +1,58 @@
+package {{.ServerName}}
+
+import (
+	"context"
+	"time"
+
+	"github.com/IBM/sarama"
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/log"
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/mq/kafka"
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/net/errcode"
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/zeus"
+	"{{.Name}}/service"
+)
+
+// GetKafkaServer 获取Kafka消息队列订阅服务器
+// 请勿删除
+// 该服务器展示了基本的消费组消费
+func GetKafkaServer() zeus.ServerInterface {
+	svr := new(zeus.KafkaServer)
+
+	// 设置消费组id
+	// 请勿删除
+	// 根据实际情况，更改为配置文件中的消费组id
+	svr.SetGroupID("your_group_id")
+
+	// 设置消费主题
+	// 请勿删除
+	// 根据实际情况，更改为消费的主题
+	svr.SetTopics([]string{"your_topic"})
+
+	// 设置消费失败函数
+	// 当开启消费失败返回时必填
+	svr.ConsumerError = func(err error) {
+		log.Errorv(context.Background(), errcode.GetErrorMessageMap(err))
+	}
+
+	// 设置队列名
+	// 请勿删除
+	// 根据实际情况，更改为配置文件中的队列名
+	svr.ConsumerConsume = func(session sarama.ConsumerGroupSession, claim sarama.ConsumerGroupClaim) error {
+		for msg := range claim.Messages() {
+		    start := time.Now()
+		    ctx := kafka.GetKafkaConsumeCtx(msg)
+			err := service.SVC.PrintKafkaMessageBody(ctx, msg)
+			if err != nil {
+				log.Errorv(ctx, errcode.GetErrorMessageMap(err))
+			} else {
+				session.MarkMessage(msg, "")
+			}
+
+			kafka.ReportKafkaConsumeMetric(msg, time.Since(start), err)
+		}
+
+		return nil
+	}
+
+	return svr
+}

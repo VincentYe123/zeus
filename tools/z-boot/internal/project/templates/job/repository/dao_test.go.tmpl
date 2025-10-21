@@ -1,0 +1,43 @@
+package repository
+
+import (
+    "fmt"
+
+	"{{.Name}}/config"
+
+	"os"
+	"testing"
+)
+
+var (
+	// 用于测试环境的数据层变量
+	// 请勿删除
+	d *Dao
+)
+
+// 测试前准备工作，常用于初始化操作
+// 请勿删除
+func beforeTest() {
+	// 读取配置
+	config.Read(fmt.Sprintf("../config/config.%s.yaml", os.Getenv("ENV")))
+	// 新建测试所用的数据层
+	d = New()
+}
+
+// 测试后清理工作，常用于删除测试数据
+// 请勿删除
+func afterTest() {
+}
+
+// 进行任意测试时，都会最先进行的测试主函数
+// 请勿删除
+func TestMain(m *testing.M) {
+	// 测试前准备工作
+	beforeTest()
+	// 进行测试
+	code := m.Run()
+	// 测试后清洗
+	afterTest()
+	// 退出
+	os.Exit(code)
+}

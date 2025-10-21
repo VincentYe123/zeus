@@ -1,0 +1,10 @@
+package service
+
+import (
+	"context"
+	"fmt"
+)
+
+func (s *Service) HelloWorld(_ context.Context, user string) string {
+	return fmt.Sprintf("Hello %s, very glad to see you", user)
+}

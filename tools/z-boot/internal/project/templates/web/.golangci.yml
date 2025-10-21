@@ -1,0 +1,247 @@
+linters-settings:
+  dupl:
+    threshold: 140
+  funlen:
+    lines: 100
+    statements: 50
+  gci:
+    local-prefixes: 'gitlab.qomolo.com/changqing.ye/zeus'
+  goconst:
+    min-len: 2
+    min-occurrences: 2
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - experimental
+      - opinionated
+      - performance
+      - style
+    disabled-checks:
+      - wrapperFunc
+      - dupImport # https://github.com/go-critic/go-critic/issues/845
+      - ifElseChain
+      - octalLiteral
+      - whyNoLint
+      - commentedOutCode
+  gocyclo:
+    min-complexity: 20
+  goimports:
+    local-prefixes: 'gitlab.qomolo.com/changqing.ye/zeus'
+  golint:
+    min-confidence: 0
+  gomnd:
+    settings:
+      mnd:
+        # don't include the "operation" and "assign"
+        checks:
+          - argument
+          - case
+          - return
+  govet:
+    check-shadowing: true
+    settings:
+      printf:
+        funcs:
+          - (github.com/golangci/golangci-lint/pkg/logutils.Log).Infof
+          - (github.com/golangci/golangci-lint/pkg/logutils.Log).Warnf
+          - (github.com/golangci/golangci-lint/pkg/logutils.Log).Errorf
+          - (github.com/golangci/golangci-lint/pkg/logutils.Log).Fatalf
+  lll:
+    line-length: 140
+  maligned:
+    suggest-new: true
+  misspell:
+    locale: US
+  nolintlint:
+    allow-leading-space: true # don't require machine-readable nolint directives (i.e. with no leading space)
+    allow-unused: false # report any unused nolint directives
+    require-explanation: false # don't require an explanation for nolint directives
+    require-specific: false # don't require nolint directives to be specific about which linter is being skipped
+
+linters:
+  # please, do not use `enable-all`: it's deprecated and will be removed soon.
+  # inverted configuration with `enable-all` and `disable` is not scalable during updates of golangci-lint
+  disable-all: true
+  enable:
+    - deadcode
+    - depguard
+    - dogsled
+    - dupl
+    - errcheck
+    - exhaustive
+    - funlen
+    - gochecknoinits
+    - goconst
+    - gocritic
+    - gocyclo
+    - gofmt
+    - goimports
+    - golint
+    - gomnd
+    - gosec
+    - gosimple
+    - govet
+    - ineffassign
+    - interfacer
+    - lll
+    - misspell
+    - nakedret
+    - noctx
+    - nolintlint
+    - rowserrcheck
+    - scopelint
+    - staticcheck
+    - structcheck
+    - stylecheck
+    - typecheck
+    - unconvert
+    - unparam
+    - unused
+    - varcheck
+    - whitespace
+
+  # don't enable:
+  # - gochecknoglobals
+  # - gocognit
+  # - godox
+  # - maligned
+  # - prealloc
+
+run:
+  skip-dirs:
+    - .gitlab
+    - internal/testdata
+
+issues:
+  # Excluding configuration per-path, per-linter, per-text and per-source
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - funlen
+        - goconst
+        - dupl
+        - gocyclo
+    - path: _test\.go
+      linters:
+        - golint
+      text: "should not use basic type string as key in context.WithValue"
+    - path: _test\.go
+      linters:
+        - staticcheck
+      text: "SA1029"
+    - path: _test\.go
+      linters:
+        - staticcheck
+      text: "SA1012"
+    - path: _test\.go
+      linters:
+        - gocritic
+      text: "hugeParam"
+
+    # kafka配置参数
+    - path: pkg/mq/kafka/config.go
+      linters:
+        - funlen
+      text: "has too many statements"
+    - path: pkg/mq/kafka/config.go
+      linters:
+        - gocyclo
+      text: "cyclomatic complexity"
+
+    # Use of weak random number generator (math/rand instead of crypto/rand)
+    - linters:
+        - gosec
+      text: "G404"
+
+    # 变量命名误判
+    - path: pkg/zeus/config.go
+      linters:
+        - gosec
+      text: "G101"
+
+    # 接口抽象误判
+    - path: pkg/zeus/zeus.go
+      linters:
+        - interfacer
+
+    # 示例中忽略魔法数字
+    - path: internal/example/*
+      linters:
+        - gomnd
+      text: "Magic number"
+    # 示例中路由表
+    - path: internal/example/server/http/server.go
+      linters:
+        - gocritic
+      text: "unnecessaryBlock"
+    # 示例中路由表
+    - path: internal/example/server/http/server.go
+      linters:
+        - funlen
+    # 示例中部分业务字符串
+    - path: internal/example/*
+      linters:
+        - goconst
+    # 示例中模型包含Id
+    - path: internal/example/model/*
+      linters:
+        - golint
+        - stylecheck
+      text: "ID"
+
+    # 基础错误码
+    - path: pkg/net/errcode/common_errcode.go
+      linters:
+        - gomnd
+      text: "Magic number"
+
+    # linter 配置文件clone下载，避免暴露用户名&密码
+    - path: tools/zeus-boot/internal/project/project.go
+      linters:
+        - gosec
+      text: "Subprocess"
+    # 示例输出
+    # 无需处理error
+    - path: pkg/net/gin/timeout_handler.go
+      linters:
+        - errcheck
+      text: "not checked"
+    - path: pkg/net/gin/middleware/timeout_test.go
+      linters:
+        - errcheck
+      text: "not checked"
+    # https://github.com/golangci/golangci/wiki/Configuration
+    # 示例输出
+    - path: pkg/base/logrender/example_test.go
+      linters:
+        - lll
+      text: "characters"
+    - path: pkg/base/logrender/example_test.go
+      linters:
+        - gocritic
+      text: "commentFormatting"
+    # 回调注册
+    - path: pkg/database/sql/callback.go
+      linters:
+        - errcheck
+      text: "not checked"
+    # 辅助测试文件
+    - path: internal/test/web.go
+      linters:
+        - gomnd
+      text: "Magic number"
+    # 测试文件
+    - path: pkg/net/gin/binding_test.go
+      linters:
+        - lll
+      text: "characters"
+    # 自定义option
+    - path: pkg/net/gin/binding_test.go
+      linters:
+        - staticcheck
+      text: "unknown JSON option"
+
+service:
+  golangci-lint-version: 1.23.x # use the fixed version to not introduce new linters unexpectedly
+  prepare:
+    - echo "here I can run custom commands, but no preparation needed for this repo"

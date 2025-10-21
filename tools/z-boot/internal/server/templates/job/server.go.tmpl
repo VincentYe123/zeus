@@ -1,0 +1,33 @@
+package {{.ServerName}}
+
+import (
+	"{{.Name}}/service"
+	"gitlab.qomolo.com/changqing.ye/zeus/pkg/zeus"
+
+	"context"
+	"time"
+)
+
+// GetServer 获取任务服务器
+// 请勿删除
+func GetServer() zeus.ServerInterface {
+	svr := new(zeus.JobServer)
+
+	// 设置任务函数
+	// 请勿删除
+	svr.SetJob("random-number", func(ctx context.Context) error {
+		for i := 0; i < 30; i++ {
+			num := i
+			// 打印数字
+			err := service.SVC.PrintNumber(ctx, num)
+			// 若返回错误，则任务结束
+			if err != nil {
+				return err
+			}
+			time.Sleep(time.Second)
+		}
+		return nil
+	})
+
+	return svr
+}

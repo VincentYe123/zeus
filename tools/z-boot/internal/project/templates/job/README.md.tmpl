@@ -1,0 +1,22 @@
+{{.Name}}
+
+1. 进入`{{.Name}}`文件夹
+
+2. 设置环境变量
+
+   ```shell
+   go env -w GO111MODULE=on
+
+   go env -w GOSUMDB=off
+   ```
+
+3. 安装必要依赖
+
+   ```shell
+   make init
+   make all
+   ```
+
+4. 设置环境变量`export ENV=local`
+
+5. 运行`go run cmd/job/job.go`命令
